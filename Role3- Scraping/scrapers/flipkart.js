@@ -1,42 +1,39 @@
-const puppeteer = require("puppeteer");
+import puppeteer from "puppeteer";
 
-async function scrapeFlipkart(query) {
-  const browser = await puppeteer.launch({
-    headless: "new",               // ✔ invisible browser
-    defaultViewport: null
-  });
+export default async function scrapeFlipkart(query) {
+    const browser = await puppeteer.launch({
+        headless: false,
+        defaultViewport: null
+    });
+    const page = await browser.newPage();
 
-  const page = await browser.newPage();
-
-  const url = `https://www.flipkart.com/search?q=${query}`;
-  await page.goto(url, { waitUntil: "networkidle2" });
-
-  // Delay to allow dynamic items to load
-  await page.evaluate(() => new Promise(res => setTimeout(res, 3000)));
-
-  const results = await page.evaluate(() => {
-    const data = [];
-    const items = document.querySelectorAll("._1AtVbE");
-
-    items.forEach(item => {
-      const title = item.querySelector("div._4rR01T");
-      const price = item.querySelector("div._30jeq3");
-      const link = item.querySelector("a");
-
-      if (title && price && link) {
-        data.push({
-          title: title.textContent.trim(),
-          price: price.textContent.trim(),
-          link: "https://www.flipkart.com" + link.getAttribute("href")
-        });
-      }
+    await page.goto(`https://www.flipkart.com/search?q=${encodeURIComponent(query)}`, {
+        waitUntil: "networkidle2"
     });
 
+    await new Promise(res => setTimeout(res, 3000));
+
+    const data = await page.evaluate(() => {
+        const items = [];
+        const blocks = document.querySelectorAll("._1AtVbE");
+
+        blocks.forEach(block => {
+            const titleEl = block.querySelector("div._4rR01T");
+            const priceEl = block.querySelector("div._30jeq3._1_WHN1");
+            const linkEl = block.querySelector("a._1fQZEK");
+
+            if (titleEl && priceEl && linkEl) {
+                items.push({
+                    title: titleEl.innerText.trim(),
+                    price: priceEl.innerText.trim(),
+                    link: "https://www.flipkart.com" + linkEl.getAttribute("href")
+                });
+            }
+        });
+
+        return items;
+    });
+
+    await browser.close();
     return data;
-  });
-
-  await browser.close();
-  return results;
 }
-
-module.exports = scrapeFlipkart;
