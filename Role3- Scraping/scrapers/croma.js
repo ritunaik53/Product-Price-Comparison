@@ -1,35 +1,43 @@
 import puppeteer from "puppeteer";
 
-export default async function scrapeCroma(query) {
-    const browser = await puppeteer.launch({ headless: false, defaultViewport: null });
-    const page = await browser.newPage();
+export default async function scrapeCroma(searchQuery) {
+  const url = `https://www.croma.com/searchB?q=${encodeURIComponent(
+    searchQuery + ":relevance"
+  )}&text=${encodeURIComponent(searchQuery)}`;
 
-    await page.goto(`https://www.croma.com/search/?text=${encodeURIComponent(query)}`, {
-        waitUntil: "networkidle2"
+  const browser = await puppeteer.launch({
+    headless: false,
+    defaultViewport: null
+  });
+
+  const page = await browser.newPage();
+  await page.goto(url, { waitUntil: "networkidle2" });
+
+  // ⏳ Replace waitForTimeout with manual delay
+  await new Promise(resolve => setTimeout(resolve, 6000));
+
+  const products = await page.evaluate(() => {
+    const results = [];
+
+    const images = document.querySelectorAll("img[alt]");
+
+    images.forEach(img => {
+      if (!img.alt.toLowerCase().includes("iphone")) return;
+
+      const card = img.closest("a");
+      const priceEl = img.closest("li")?.querySelector("span[data-testid='price']");
+
+      results.push({
+        title: img.alt,
+        img: img.src || img.getAttribute("data-src") || "",
+        price: priceEl?.innerText || "No price",
+        link: card?.href || "No link"
+      });
     });
 
-    await new Promise(res => setTimeout(res, 3000));
-
-    const results = await page.evaluate(() => {
-        const data = [];
-        const items = document.querySelectorAll(".product-tile");
-
-        items.forEach(item => {
-            const titleEl = item.querySelector(".product-title a");
-            const priceEl = item.querySelector(".final-price");
-
-            if (titleEl && priceEl) {
-                data.push({
-                    title: titleEl.textContent.trim(),
-                    price: priceEl.textContent.trim(),
-                    link: titleEl.href
-                });
-            }
-        });
-
-        return data;
-    });
-
-    await browser.close();
     return results;
+  });
+
+  await browser.close();
+  return products;
 }
