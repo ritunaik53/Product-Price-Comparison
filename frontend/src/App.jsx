@@ -4,7 +4,7 @@ function App() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    fetch("/api/products")   // proxy handles localhost:5000
+    fetch("/api/products")   // ✅ proxy handles localhost:5000
       .then((res) => {
         if (!res.ok) {
           throw new Error("Failed to fetch products");
@@ -47,3 +47,4 @@ function App() {
 }
 
 export default App;
+
