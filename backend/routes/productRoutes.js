@@ -1,11 +1,16 @@
 import express from "express";
-import Product from "../models/Product.js";
+import {
+  getProducts,
+  createProduct
+} from "../controllers/productController.js";
 
 const router = express.Router();
 
-router.get("/", async (req, res) => {
-  const products = await Product.find();
-  res.json(products);
-});
+// Frontend uses this
+router.get("/", getProducts);
+
+// Scraper uses this
+router.post("/", createProduct);
 
 export default router;
+
