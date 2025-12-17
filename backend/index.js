@@ -7,6 +7,9 @@ dotenv.config();
 import connectDB from "./config/db.js";
 import productRoutes from "./routes/productRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
+import alertRoutes from "./routes/alertRoutes.js";
+import "./cron/priceAlertCron.js";
+
 
 const app = express();
 
@@ -25,6 +28,7 @@ connectDB();
 // routes (MUST be top-level)
 app.use("/api/products", productRoutes);
 app.use("/api/search", searchRoutes);
+app.use("/api/alerts", alertRoutes);
 
 // test route
 app.get("/", (req, res) => {

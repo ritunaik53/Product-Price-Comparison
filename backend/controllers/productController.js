@@ -1,4 +1,5 @@
 import Product from "../models/Product.js";
+import PriceHistory from "../models/PriceHistory.js";
 
 import { normalizeAmazon } from "../utils/normalizeAmazon.js";
 import { normalizeFlipkart } from "../utils/normalizeFlipkart.js";
@@ -64,6 +65,15 @@ export const createProduct = async (req, res) => {
 
     // Insert once
     const savedProducts = await Product.insertMany(normalizedProducts);
+    // Save price history for each inserted product
+  for (const product of savedProducts) {
+    if (product.price != null) {
+      await PriceHistory.create({
+       productId: product._id,
+       price: product.price,
+     });
+    }
+  }
 
     return res.status(201).json(savedProducts);
 
