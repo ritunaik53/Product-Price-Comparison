@@ -1,3 +1,5 @@
+console.log("📦 productRoutes LOADED");
+
 import express from "express";
 import {
   getProducts,
@@ -13,4 +15,3 @@ router.get("/", getProducts);
 router.post("/", createProduct);
 
 export default router;
-
