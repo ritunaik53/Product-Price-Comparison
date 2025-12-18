@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import Home from './components/home';
+import SearchBar from "./components/searchBar";
 
 function App() {
   const [products, setProducts] = useState([]);
@@ -24,27 +26,18 @@ function App() {
       <h1>Product Price Comparison</h1>
 
       {products.length === 0 ? (
-        <p>No products found</p>
+        <div>
+          <SearchBar />
+          <p>No products found</p>
+        </div>
+
       ) : (
-        products.map((product) => (
-          <div
-            key={product._id}
-            style={{
-              border: "1px solid #ccc",
-              marginBottom: "10px",
-              padding: "10px",
-              borderRadius: "6px",
-            }}
-          >
-            <h3>{product.title}</h3>
-            <p>Site: {product.site}</p>
-            <p>Price: ₹{product.price}</p>
-          </div>
-        ))
+        <div> 
+          <Home />
+        </div>
       )}
     </div>
   );
 }
 
 export default App;
-
