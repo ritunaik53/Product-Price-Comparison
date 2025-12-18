@@ -13,18 +13,37 @@ export async function scrapeAmazon(searchQuery) {
     await page.goto(url, { waitUntil: 'networkidle2' });
     await page.waitForSelector('div[data-component-type="s-search-result"]');
 
-    const products = await page.$$eval('div[data-component-type="s-search-result"]', items =>
-        items.map(item => {
-            const title = item.querySelector('h2 a span')?.innerText || 'No title';
-            const link = item.querySelector('h2 a')?.href || 'No link';
-            const priceWhole = item.querySelector('.a-price-whole')?.innerText || '';
-            const priceFraction = item.querySelector('.a-price-fraction')?.innerText || '';
-            const price = priceWhole ? `${priceWhole}${priceFraction}` : 'No price';
-            const img = item.querySelector('img.s-image')?.src || 'No image';
-            const rating = item.querySelector('.a-icon-star-small span.a-icon-alt')?.innerText || 'No rating';
-            const reviews = item.querySelector('.a-size-base.s-underline-text')?.innerText || 'No reviews';
-            return { title, link, price, img, rating, reviews };
-        })
+    const products = await page.$$eval(
+        'div[data-component-type="s-search-result"]',
+        items =>
+            items.map(item => {
+
+                // ✅ FIXED TITLE
+                const titleSpans = item.querySelectorAll('h2 span');
+                let title = 'No title';
+
+                for (const span of titleSpans) {
+                    const text = span.innerText?.trim();
+                    if (text && text.length > title.length) {
+                        title = text;
+                    }
+                }
+
+                // ✅ FIXED LINK
+                const linkEl = item.querySelector('a.a-link-normal.s-no-outline');
+                const link = linkEl
+                    ? `https://www.amazon.in${linkEl.getAttribute('href')}`
+                    : 'No link';
+
+                // Price
+                const priceEl = item.querySelector('.a-price .a-offscreen');
+                const price = priceEl?.innerText || 'No price';
+
+                // Image
+                const img = item.querySelector('img.s-image')?.src || 'No image';
+
+                return { title, price, link, img };
+            })
     );
 
     await browser.close();

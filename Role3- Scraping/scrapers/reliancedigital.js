@@ -20,13 +20,17 @@ export default async function scrapeReliance(query) {
     cards.forEach(card => {
       const imgEl = card.querySelector("img.fy__img");
       const linkEl = card.querySelector("a");
-      const priceEl = card.querySelector("span[data-testid='price']"); // adjust if needed
+
+      // ✅ UPDATED PRICE SELECTOR
+      const priceEl = card.querySelector("div.price-container > div");
+      let priceText = priceEl?.innerText.trim() || "No price";
+      const price = priceText.split("\n")[0]; // Take only the first line
 
       if (imgEl && linkEl) {
         items.push({
           title: imgEl.alt || "No title",
           img: imgEl.src || imgEl.getAttribute("data-src") || "No image",
-          price: priceEl?.innerText || "No price",
+          price: price,
           link: linkEl.href || "No link"
         });
       }
