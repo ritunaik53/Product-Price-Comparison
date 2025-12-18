@@ -3,8 +3,6 @@ import scrapeFlipkart from "./scrapers/flipkart.js";
 import scrapeCroma from "./scrapers/croma.js";
 import scrapeReliance from "./scrapers/reliancedigital.js";
 
-
-
 async function testAllScrapers(query) {
     console.log("Running scrapers for:", query);
 
@@ -22,5 +20,3 @@ async function testAllScrapers(query) {
 }
 
 testAllScrapers("iphone 15");
-
-

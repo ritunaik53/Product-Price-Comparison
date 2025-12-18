@@ -5,10 +5,23 @@ export const createAlert = async (req, res) => {
   try {
     const { email, productId, targetPrice } = req.body;
 
-    // Basic validation
+    // ✅ BASIC VALIDATION (MUST BE INSIDE FUNCTION)
     if (!email || !productId || !targetPrice) {
       return res.status(400).json({
-        message: "email, productId and targetPrice are required",
+        message: "Missing fields",
+      });
+    }
+
+    // ✅ PREVENT DUPLICATE ACTIVE ALERTS
+    const existingAlert = await Alert.findOne({
+      email,
+      productId,
+      active: true,
+    });
+
+    if (existingAlert) {
+      return res.status(400).json({
+        message: "Alert already exists for this product",
       });
     }
 
@@ -18,20 +31,16 @@ export const createAlert = async (req, res) => {
       targetPrice,
     });
 
-    return res.status(201).json({
-      message: "Alert created successfully",
-      alert,
-    });
+    return res.status(201).json(alert);
   } catch (error) {
-    console.error("❌ Create alert error:", error);
+    console.error("Create alert error:", error);
     return res.status(500).json({
       message: "Failed to create alert",
-      error: error.message,
     });
   }
 };
 
-// GET ALERTS BY EMAIL (for dashboard later)
+// GET ALERTS BY EMAIL
 export const getAlertsByEmail = async (req, res) => {
   try {
     const { email } = req.params;
@@ -40,10 +49,9 @@ export const getAlertsByEmail = async (req, res) => {
 
     return res.json(alerts);
   } catch (error) {
-    console.error("❌ Fetch alerts error:", error);
+    console.error("Get alerts error:", error);
     return res.status(500).json({
       message: "Failed to fetch alerts",
-      error: error.message,
     });
   }
 };
