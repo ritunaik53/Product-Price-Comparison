@@ -8,20 +8,15 @@ export const searchProducts = async (req, res) => {
       return res.status(400).json({ message: "Query is required" });
     }
 
-    const normalizedQuery = query
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
+    console.log("SEARCHING FOR:", query);
 
-console.log("SEARCHING FOR:", normalizedQuery);
-
-    // Fetch & sort products
+    // ✅ FIX: search by TITLE (works for ALL products)
     const products = await Product.find({
-  query: normalizedQuery,
-  price: { $ne: null }
-}).sort({ price: 1 });
+      title: { $regex: query, $options: "i" },
+      price: { $ne: null }
+    }).sort({ price: 1 });
 
-
-    // Format response (IMPORTANT)
+    // Format response
     const formattedResults = products.map(p => ({
       source: p.source,
       title: p.title,
@@ -32,7 +27,7 @@ console.log("SEARCHING FOR:", normalizedQuery);
     }));
 
     res.json({
-      query: normalizedQuery,
+      query,
       bestDeal: formattedResults.length > 0 ? formattedResults[0] : null,
       results: formattedResults
     });

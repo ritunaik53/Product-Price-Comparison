@@ -1,41 +1,43 @@
-import { useEffect, useState } from "react";
-import Home from './components/home';
+import { useState } from "react";
+import Home from "./components/home";
 import SearchBar from "./components/searchBar";
+
+const API_BASE =
+  "https://product-price-comparison-production.up.railway.app/api";
 
 function App() {
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/products")   // ✅ proxy handles localhost:5000
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Failed to fetch products");
-        }
-        return res.json();
-      })
-      .then((data) => {
-        setProducts(data);
-      })
-      .catch((err) => {
-        console.error("Error fetching products:", err);
-      });
-  }, []);
+  const handleSearch = async (query) => {
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `${API_BASE}/search?query=${encodeURIComponent(query)}`
+      );
+      const data = await res.json();
+      setProducts(data.results || []);
+    } catch (err) {
+      console.error("Search failed:", err);
+      setProducts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div style={{ padding: "20px" }}>
       <h1>Product Price Comparison</h1>
 
-      {products.length === 0 ? (
-        <div>
-          <SearchBar />
-          <p>No products found</p>
-        </div>
+      <SearchBar onSearch={handleSearch} />
 
-      ) : (
-        <div> 
-          <Home />
-        </div>
+      {loading && <p>Loading...</p>}
+
+      {!loading && products.length === 0 && (
+        <p>No products found</p>
       )}
+
+      {products.length > 0 && <Home products={products} />}
     </div>
   );
 }

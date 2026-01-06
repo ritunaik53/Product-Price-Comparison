@@ -1,12 +1,15 @@
-import './product.css';
+import "./product.css";
 
-const ProductCard = ({ product}) => {
+const ProductCard = ({ product }) => {
   return (
     <div className="product-card">
-      <h3>{product.name}</h3>
-      <p>{product.site}</p>
+      <h3>{product.title}</h3>
+      <p>{product.source}</p>
       <p>₹{product.price}</p>
-      <button>Track Price</button>
+
+      <a href={product.productUrl} target="_blank" rel="noreferrer">
+        <button>View Product</button>
+      </a>
     </div>
   );
 };
