@@ -9,26 +9,23 @@ export default async function scrapeCroma(searchQuery) {
     });
 
     const page = await browser.newPage();
-    await page.goto(url, { waitUntil: "networkidle2" });
+    await page.goto(url, { waitUntil: "networkidle2", timeout: 40000 }); // increased timeout
 
-    // ⏳ Wait for page content to load
-    await new Promise(resolve => setTimeout(resolve, 6000));
+    // ✅ Wait for product container to load
+    await page.waitForSelector("ul.products-listing", { timeout: 40000 }).catch(() => {});
 
     const products = await page.evaluate(() => {
         const results = [];
         const images = document.querySelectorAll("img[alt]");
 
         images.forEach(img => {
-            if (!img.alt.toLowerCase().includes("iphone")) return;
-
             const card = img.closest("a");
-
-            // ✅ FIXED & CLEANED PRICE
-            const priceEl = img.closest("#\\33 00738")?.querySelector(
+            const priceEl = img.closest("li")?.querySelector(
                 "div.product-info > div.price-rating-wrap.plp-price-margin.plp-prices"
             );
+
             let priceText = priceEl?.innerText.trim() || "No price";
-            const price = priceText.split("\n")[0]; // Take only the first line
+            const price = priceText.split("\n")[0];
 
             results.push({
                 title: img.alt,
