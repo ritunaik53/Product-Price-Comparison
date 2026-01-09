@@ -1,5 +1,5 @@
 export function normalizeFlipkart(raw, query) {
-  // 1️⃣ Reject garbage
+  // reject junk cards
   if (
     !raw.title ||
     raw.title === "No title" ||
@@ -9,28 +9,38 @@ export function normalizeFlipkart(raw, query) {
     return null;
   }
 
-  // 2️⃣ Parse price
   let priceNumber = null;
+
   if (raw.price && raw.price !== "No price") {
     const digitsOnly = raw.price.replace(/[^0-9]/g, "");
+
     if (digitsOnly.length > 0) {
       priceNumber = Number(digitsOnly);
     }
   }
 
-  // 3️⃣ Ignore unrealistic prices
-  if (priceNumber !== null && priceNumber < 1000) {
-    priceNumber = null;
+  // sanity check (LESS aggressive)
+  if (priceNumber !== null && priceNumber < 100) {
+    return null;
   }
 
+  let ratingNumber = null;
+  if (raw.rating && raw.rating !== "No rating") {
+    ratingNumber = parseFloat(raw.rating);
+  }
+
+  const normalizedQuery = query
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
   return {
-    query: query.toLowerCase().replace(/[^a-z0-9]/g, ""),
+    query: normalizedQuery,
     source: "flipkart",
-    title: raw.title,
+    title: raw.title.trim(),
     price: priceNumber,
     image: raw.img || null,
-    rating: null, // Flipkart rating not scraped
+    rating: ratingNumber,
     productUrl: raw.link,
-    lastChecked: new Date()
+    lastChecked: new Date(),
   };
 }

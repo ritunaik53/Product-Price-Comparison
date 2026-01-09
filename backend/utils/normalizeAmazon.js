@@ -1,44 +1,34 @@
 export function normalizeAmazon(raw, query) {
-  // reject junk cards
   if (
     !raw.title ||
     raw.title === "No title" ||
     !raw.link ||
-    raw.link === "No link"
+    raw.link === "No link" ||
+    !raw.price ||
+    raw.price === "No price"
   ) {
     return null;
   }
 
-  let priceNumber = null;
+  // raw.price = ₹1,34,900
+  const digitsOnly = raw.price.replace(/[^0-9]/g, "");
+  const priceNumber = Number(digitsOnly);
 
-  if (raw.price && raw.price !== "No price") {
-    // Indian Amazon already gives rupees, NOT paise
-    const digitsOnly = raw.price.replace(/[^0-9]/g, "");
-
-    if (digitsOnly.length > 0) {
-      priceNumber = Number(digitsOnly);
-    }
-  }
-
-  // sanity check
-  if (priceNumber !== null && priceNumber < 1000) {
+  if (!priceNumber || priceNumber < 100) {
     return null;
   }
 
-  let ratingNumber = null;
-  if (raw.rating && raw.rating !== "No rating") {
-    ratingNumber = parseFloat(raw.rating);
-  }
+  const normalizedQuery = query
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 
   return {
-    query: query.toLowerCase().replace(/[^a-z0-9]/g, ""),
+    query: normalizedQuery,
     source: "amazon",
-    title: raw.title,
+    title: raw.title.trim(),
     price: priceNumber,
     image: raw.img || null,
-    rating: ratingNumber,
     productUrl: raw.link,
-    lastChecked: new Date()
+    lastChecked: new Date(),
   };
 }
-

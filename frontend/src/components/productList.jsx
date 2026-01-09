@@ -1,10 +1,14 @@
 import ProductCard from "./productCard";
-import './product.css';
+import "./product.css";
+
 const ProductList = ({ products }) => {
   return (
     <div className="product-grid">
-      {products.map((p, i) => (
-        <ProductCard key={i} product={p} />
+      {products.map((p) => (
+        <ProductCard
+          key={p._id || p.productUrl}
+          product={p}
+        />
       ))}
     </div>
   );

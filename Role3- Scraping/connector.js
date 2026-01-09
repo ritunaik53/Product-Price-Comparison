@@ -33,12 +33,14 @@ async function sendToBackend({ query, source, products }) {
 // Main scraper runner
 async function run() {
   const queries = [
+    "Hat",
     "iphone 15",
     "ipad",
     "smartwatch",
     "laptop",
     "headphones",
     "samsung galaxy"
+    
   ];
 
   for (const query of queries) {

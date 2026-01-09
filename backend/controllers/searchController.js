@@ -1,39 +1,116 @@
 import Product from "../models/Product.js";
 
-export const searchProducts = async (req, res) => {
-  try {
-    const { query } = req.query;
+import { scrapeAmazon } from "../../Role3- Scraping/scrapers/amazon.js";
+import scrapeFlipkart from "../../Role3- Scraping/scrapers/flipkart.js";
+import scrapeCroma from "../../Role3- Scraping/scrapers/croma.js";
 
-    if (!query) {
-      return res.status(400).json({ message: "Query is required" });
+import { normalizeAmazon } from "../utils/normalizeAmazon.js";
+import { normalizeFlipkart } from "../utils/normalizeFlipkart.js";
+import { normalizeCroma } from "../utils/normalizeCroma.js";
+
+export const searchProducts = async (req, res) => {
+  const rawQuery = req.query.query;
+
+  if (!rawQuery) {
+    return res.status(400).json({ message: "Query is required" });
+  }
+
+  const query = rawQuery.toLowerCase().replace(/[^a-z0-9]/g, "");
+  console.log(`[SEARCH] Live scraping for: ${query}`);
+
+  try {
+    const results = [];
+
+    // helper: upsert product into DB
+    const upsertProduct = async (product) => {
+      await Product.findOneAndUpdate(
+        {
+          source: product.source,
+          productUrl: product.productUrl,
+        },
+        {
+          $set: {
+            ...product,
+            lastChecked: new Date(),
+          },
+        },
+        {
+          upsert: true,
+          new: true,
+        }
+      );
+    };
+
+    // AMAZON
+    try {
+      const amazon = await scrapeAmazon(query);
+      const normalized = amazon
+        .map(p => normalizeAmazon(p, query))
+        .filter(Boolean);
+
+      for (const p of normalized) {
+        await upsertProduct(p);
+        results.push(p);
+      }
+
+      console.log("[SCRAPER] Amazon success");
+    } catch {
+      console.log("[SCRAPER] Amazon failed");
     }
 
-    console.log("SEARCHING FOR:", query);
+    // FLIPKART
+    try {
+      const flipkart = await scrapeFlipkart(query);
+      const normalized = flipkart
+        .map(p => normalizeFlipkart(p, query))
+        .filter(Boolean);
 
-    // ✅ FIX: search by TITLE (works for ALL products)
-    const products = await Product.find({
-      title: { $regex: query, $options: "i" },
-      price: { $ne: null }
-    }).sort({ price: 1 });
+      for (const p of normalized) {
+        await upsertProduct(p);
+        results.push(p);
+      }
 
-    // Format response
-    const formattedResults = products.map(p => ({
-      source: p.source,
-      title: p.title,
-      price: p.price,
-      image: p.image,
-      rating: p.rating,
-      productUrl: p.productUrl
-    }));
+      console.log("[SCRAPER] Flipkart success");
+    } catch {
+      console.log("[SCRAPER] Flipkart failed");
+    }
 
-    res.json({
+    // ✅ CROMA — HARD FILTER ADDED
+    try {
+      const croma = await scrapeCroma(query);
+      const normalized = croma
+        .map(p => normalizeCroma(p, query))
+        .filter(Boolean)
+        .filter(p =>
+          p.price != null &&
+          p.title.length > 10 &&
+          p.productUrl &&
+          !p.productUrl.endsWith("/croma.com") &&
+          !p.productUrl.endsWith("croma.com/") &&
+          p.productUrl !== "https://www.croma.com"
+        );
+
+      for (const p of normalized) {
+        await upsertProduct(p);
+        results.push(p);
+      }
+
+      console.log("[SCRAPER] Croma success");
+    } catch {
+      console.log("[SCRAPER] Croma failed");
+    }
+
+    // sort cheapest first
+    results.sort((a, b) => a.price - b.price);
+
+    return res.json({
+      source: "live",
       query,
-      bestDeal: formattedResults.length > 0 ? formattedResults[0] : null,
-      results: formattedResults
+      results,
     });
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Search failed" });
+    console.error("Search failed:", error.message);
+    return res.status(500).json({ message: "Search failed" });
   }
 };
