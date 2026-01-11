@@ -19,7 +19,6 @@ export function normalizeCroma(raw, query) {
     }
   }
 
-  // sanity check (LESS aggressive)
   if (priceNumber !== null && priceNumber < 100) {
     return null;
   }

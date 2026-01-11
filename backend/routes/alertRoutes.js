@@ -6,10 +6,10 @@ import {
 
 const router = express.Router();
 
-// Create a price alert
+// create a price alert
 router.post("/", createAlert);
 
-// Get alerts by email (for dashboard later)
+// get alerts by email 
 router.get("/:email", getAlertsByEmail);
 
 export default router;

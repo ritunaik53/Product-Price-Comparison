@@ -1,18 +1,18 @@
 import Alert from "../models/Alert.js";
 
-// CREATE ALERT
+// create alert
 export const createAlert = async (req, res) => {
   try {
     const { email, productId, targetPrice } = req.body;
 
-    // ✅ BASIC VALIDATION (MUST BE INSIDE FUNCTION)
+    // basic validation
     if (!email || !productId || !targetPrice) {
       return res.status(400).json({
         message: "Missing fields",
       });
     }
 
-    // ✅ PREVENT DUPLICATE ACTIVE ALERTS
+    // prevent duplicate alerts
     const existingAlert = await Alert.findOne({
       email,
       productId,
@@ -40,7 +40,7 @@ export const createAlert = async (req, res) => {
   }
 };
 
-// GET ALERTS BY EMAIL
+// get alerts by email
 export const getAlertsByEmail = async (req, res) => {
   try {
     const { email } = req.params;

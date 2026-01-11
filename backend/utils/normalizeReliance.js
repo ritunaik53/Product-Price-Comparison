@@ -1,5 +1,5 @@
 export function normalizeReliance(raw, query) {
-  // 1️⃣ Reject garbage
+  // 1Reject garbage
   if (
     !raw.title ||
     raw.title === "No title" ||
@@ -9,7 +9,7 @@ export function normalizeReliance(raw, query) {
     return null;
   }
 
-  // 2️⃣ Parse price
+  // Parse price
   let priceNumber = null;
   if (raw.price && raw.price !== "No price") {
     const digitsOnly = raw.price.replace(/[^0-9]/g, "");
@@ -18,7 +18,7 @@ export function normalizeReliance(raw, query) {
     }
   }
 
-  // 3️⃣ Ignore unrealistic prices
+  // Ignore unrealistic prices
   if (priceNumber !== null && priceNumber < 1000) {
     priceNumber = null;
   }

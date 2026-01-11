@@ -10,7 +10,6 @@ export function normalizeAmazon(raw, query) {
     return null;
   }
 
-  // raw.price = ₹1,34,900
   const digitsOnly = raw.price.replace(/[^0-9]/g, "");
   const priceNumber = Number(digitsOnly);
 

@@ -17,7 +17,7 @@ export async function scrapeAmazon(searchQuery) {
     'div[data-component-type="s-search-result"]',
     items =>
       items.map(item => {
-        // TITLE
+        // title
         const titleSpans = item.querySelectorAll("h2 span");
         let title = "No title";
 
@@ -28,17 +28,17 @@ export async function scrapeAmazon(searchQuery) {
           }
         }
 
-        // LINK
+        // link
         const linkEl = item.querySelector("a.a-link-normal.s-no-outline");
         const link = linkEl
           ? `https://www.amazon.in${linkEl.getAttribute("href")}`
           : "No link";
 
-        // ✅ PRICE — ONLY WHOLE PART (THIS IS THE FIX)
+        // PRICE — only whole part
         const whole = item.querySelector(".a-price-whole")?.innerText || "";
         const price = whole ? `₹${whole}` : "No price";
 
-        // IMAGE
+        // image
         const img = item.querySelector("img.s-image")?.src || "No image";
 
         return { title, price, link, img };

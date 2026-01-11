@@ -20,10 +20,9 @@ export const searchProducts = async (req, res) => {
 
   try {
     const results = [];
-
-    // helper: upsert product into DB
+    
     const upsertProduct = async (product) => {
-      await Product.findOneAndUpdate(
+      return await Product.findOneAndUpdate(
         {
           source: product.source,
           productUrl: product.productUrl,
@@ -36,21 +35,21 @@ export const searchProducts = async (req, res) => {
         },
         {
           upsert: true,
-          new: true,
+          new: true, 
         }
       );
     };
 
-    // AMAZON
+    // amazon
     try {
       const amazon = await scrapeAmazon(query);
       const normalized = amazon
-        .map(p => normalizeAmazon(p, query))
+        .map((p) => normalizeAmazon(p, query))
         .filter(Boolean);
 
       for (const p of normalized) {
-        await upsertProduct(p);
-        results.push(p);
+        const saved = await upsertProduct(p);
+        results.push(saved);
       }
 
       console.log("[SCRAPER] Amazon success");
@@ -58,16 +57,16 @@ export const searchProducts = async (req, res) => {
       console.log("[SCRAPER] Amazon failed");
     }
 
-    // FLIPKART
+    // flipkart
     try {
       const flipkart = await scrapeFlipkart(query);
       const normalized = flipkart
-        .map(p => normalizeFlipkart(p, query))
+        .map((p) => normalizeFlipkart(p, query))
         .filter(Boolean);
 
       for (const p of normalized) {
-        await upsertProduct(p);
-        results.push(p);
+        const saved = await upsertProduct(p);
+        results.push(saved);
       }
 
       console.log("[SCRAPER] Flipkart success");
@@ -75,24 +74,25 @@ export const searchProducts = async (req, res) => {
       console.log("[SCRAPER] Flipkart failed");
     }
 
-    // ✅ CROMA — HARD FILTER ADDED
+    // croma
     try {
       const croma = await scrapeCroma(query);
       const normalized = croma
-        .map(p => normalizeCroma(p, query))
+        .map((p) => normalizeCroma(p, query))
         .filter(Boolean)
-        .filter(p =>
-          p.price != null &&
-          p.title.length > 10 &&
-          p.productUrl &&
-          !p.productUrl.endsWith("/croma.com") &&
-          !p.productUrl.endsWith("croma.com/") &&
-          p.productUrl !== "https://www.croma.com"
+        .filter(
+          (p) =>
+            p.price != null &&
+            p.title.length > 10 &&
+            p.productUrl &&
+            !p.productUrl.endsWith("/croma.com") &&
+            !p.productUrl.endsWith("croma.com/") &&
+            p.productUrl !== "https://www.croma.com"
         );
 
       for (const p of normalized) {
-        await upsertProduct(p);
-        results.push(p);
+        const saved = await upsertProduct(p);
+        results.push(saved);
       }
 
       console.log("[SCRAPER] Croma success");
@@ -106,7 +106,7 @@ export const searchProducts = async (req, res) => {
     return res.json({
       source: "live",
       query,
-      results,
+      results, // includes id
     });
 
   } catch (error) {

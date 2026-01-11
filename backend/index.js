@@ -32,18 +32,18 @@ app.use("/api", apiLimiter);
 
 
 app.post("/__test", (req, res) => {
-  console.log("🧪 TEST ROUTE HIT");
+  console.log("TEST ROUTE HIT");
   res.json({ ok: true });
 });
 
-// connect DB (NO return, NO exit)
+// connect DB 
 connectDB();
 
 app.use((req, res, next) => {
-  console.log("➡️ Incoming request:", req.method, req.url);
+  console.log("Incoming request:", req.method, req.url);
   next();
 });
-// routes (MUST be top-level)
+// routes 
 app.use("/api/products", productRoutes);
 app.use("/api/search", searchRoutes);
 app.use("/api/alerts", alertRoutes);
@@ -55,6 +55,6 @@ app.get("/", (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
 

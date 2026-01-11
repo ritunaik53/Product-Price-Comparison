@@ -49,7 +49,7 @@ export default async function scrapeFlipkart(searchQuery) {
       let price = "No price";
 
       if (card) {
-        // ✅ STRICT: only selling price containers
+        // ✅ strictly looking for known price selectors
         const sellingPriceEl =
           card.querySelector(".hZ3P6w") ||
           card.querySelector(".Nx9bqj") ||

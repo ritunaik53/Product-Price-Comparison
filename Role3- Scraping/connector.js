@@ -6,11 +6,11 @@ import scrapeFlipkart from "./scrapers/flipkart.js";
 import scrapeCroma from "./scrapers/croma.js";
 import scrapeReliance from "./scrapers/reliancedigital.js";
 
-// Configuration
+// configuration
 const BACKEND_URL =
   process.env.BACKEND_URL || "http://localhost:5000/api/products";
 
-// Helper function to send data to backend
+// helper function to send data to backend
 async function sendToBackend({ query, source, products }) {
   try {
     console.log(

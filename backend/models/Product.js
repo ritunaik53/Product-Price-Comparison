@@ -4,8 +4,8 @@ const productSchema = new mongoose.Schema({
   query: { type: String, required: true },
   source: { type: String, required: true },
 
-  title: String, // amazon | flipkart | croma | reliance
-  price: Number, // clean number
+  title: String, // amazon | flipkart | croma
+  price: Number, 
   image: String,
   rating: Number,
   productUrl: String,

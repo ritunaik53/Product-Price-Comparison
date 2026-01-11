@@ -2,17 +2,27 @@
   max-width: 1300px;
   margin: auto;
   padding: 40px 24px;
-  background: transparent; /* <-- THIS LINE */
+  background: transparent; 
 }
-
-
+.app-title-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+}
 .app-title {
   font-family: "Lucida Calligraphy", "Lucida Handwriting", "Brush Script MT", cursive;
-  font-size: 3rem;
-  font-weight: 400;
-  margin-bottom: 30px;
   text-align: center;
-  letter-spacing: 1px;
-  color: #111827;
-}
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 24px;
 
+  color: #EADCF5; 
+
+  text-shadow:
+    0 0 12px rgba(148, 126, 167, 0.6),
+    0 0 30px rgba(110, 43, 98, 0.4);
+
+  position: relative;
+  z-index: 2;
+}

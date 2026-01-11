@@ -11,7 +11,7 @@ export default async function scrapeCroma(searchQuery) {
     const page = await browser.newPage();
     await page.goto(url, { waitUntil: "networkidle2", timeout: 40000 }); // increased timeout
 
-    // ✅ Wait for product container to load
+    // wait for product container to load
     await page.waitForSelector("ul.products-listing", { timeout: 40000 }).catch(() => {});
 
     const products = await page.evaluate(() => {

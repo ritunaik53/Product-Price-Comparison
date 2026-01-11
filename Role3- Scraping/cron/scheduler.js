@@ -15,7 +15,7 @@ cron.schedule("*/30 * * * *", async () => {  // runs every 30 minutes
     products.forEach(p => {
       if (!p.price || p.price === "No price") return;
 
-      // Convert price string to number safely
+      // convert price string to number safely
       const numericPrice = Number(p.price.replace(/[^\d]/g, ""));
       if (!numericPrice) return;
 
@@ -29,7 +29,7 @@ cron.schedule("*/30 * * * *", async () => {  // runs every 30 minutes
     });
 
   } catch (err) {
-    console.error("❌ Cron error:", err.message);
+    console.error("Cron error:", err.message);
   }
 });
 

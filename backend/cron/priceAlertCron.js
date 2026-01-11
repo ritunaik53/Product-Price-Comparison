@@ -5,16 +5,13 @@ import Product from "../models/Product.js";
 import PriceHistory from "../models/PriceHistory.js";
 import { sendPriceAlert } from "../utils/mailer.js";
 
-/**
- * Run every 5 minutes (NOT every minute)
- * This avoids MongoDB Atlas free-tier DNS + CPU issues
- */
+// run every 5 minutes
 cron.schedule("*/5 * * * *", async () => {
-  console.log("⏰ Checking price alerts...");
+  console.log("Checking price alerts...");
 
-  // ✅ SAFETY CHECK — skip if Mongo is disconnected
+  // checks if mongodb connected
   if (mongoose.connection.readyState !== 1) {
-    console.warn("⚠️ MongoDB not connected. Skipping alert check.");
+    console.warn("MongoDB not connected. Skipping alert check.");
     return;
   }
 
@@ -22,7 +19,7 @@ cron.schedule("*/5 * * * *", async () => {
     const alerts = await Alert.find({ active: true });
 
     if (alerts.length === 0) {
-      console.log("ℹ️ No active alerts found");
+      console.log("No active alerts found");
       return;
     }
 
@@ -31,20 +28,20 @@ cron.schedule("*/5 * * * *", async () => {
         const product = await Product.findById(alert.productId);
 
         if (!product) {
-          console.warn(`⚠️ Product not found for alert ${alert._id}`);
+          console.warn(`Product not found for alert ${alert._id}`);
           continue;
         }
 
         if (product.price == null) {
-          console.warn(`⚠️ Product price missing for ${product._id}`);
+          console.warn(`Product price missing for ${product._id}`);
           continue;
         }
 
         console.log(
-          `🔍 Alert check → ${alert.email} | price: ₹${product.price} | target: ₹${alert.targetPrice}`
+          `Alert check → ${alert.email} | price: ₹${product.price} | target: ₹${alert.targetPrice}`
         );
 
-        // 🔒 SAFE: price history logging (non-blocking)
+        // save price history
         try {
           await PriceHistory.create({
             productId: product._id,
@@ -52,27 +49,27 @@ cron.schedule("*/5 * * * *", async () => {
           });
         } catch (historyErr) {
           console.error(
-            `⚠️ Price history save failed for product ${product._id}`
+            `Price history save failed for product ${product._id}`
           );
         }
 
-        // 🔔 ALERT CONDITION
+        // alert condition
         if (product.price <= alert.targetPrice) {
           await sendPriceAlert(alert.email, product);
 
           alert.active = false;
           await alert.save();
 
-          console.log(`✅ Alert email sent to ${alert.email}`);
+          console.log(`Alert email sent to ${alert.email}`);
         }
       } catch (alertErr) {
         console.error(
-          `❌ Error processing alert ${alert._id}`,
+          `Error processing alert ${alert._id}`,
           alertErr.message
         );
       }
     }
   } catch (err) {
-    console.error("❌ Cron execution failed:", err.message);
+    console.error("Cron execution failed:", err.message);
   }
 });

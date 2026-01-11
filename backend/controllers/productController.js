@@ -6,7 +6,7 @@ import { normalizeFlipkart } from "../utils/normalizeFlipkart.js";
 import { normalizeCroma } from "../utils/normalizeCroma.js";
 import { normalizeReliance } from "../utils/normalizeReliance.js";
 
-//GET ALL PRODUCTS
+//get all products
 export const getProducts = async (req, res) => {
   try {
     const products = await Product.find();
@@ -19,14 +19,14 @@ export const getProducts = async (req, res) => {
   }
 };
 
-//POST PRODUCTS FROM SCRAPER
+// post products from scrapper
 export const createProduct = async (req, res) => {
   try {
     const { query, source, products } = req.body;
 
     console.log("➡️ createProduct called for source:", source);
 
-    // Basic validation
+    // basic validation
     if (!query || !source || !Array.isArray(products)) {
       return res.status(400).json({
         message: "Expected query, source, and products[]"
@@ -35,7 +35,7 @@ export const createProduct = async (req, res) => {
 
     console.log("RAW PRODUCT SAMPLE:", products[0]);
 
-    // Pick correct normalizer
+    // pick correct normalizer
     let normalizer;
     if (source === "amazon") normalizer = normalizeAmazon;
     else if (source === "flipkart") normalizer = normalizeFlipkart;
@@ -45,7 +45,7 @@ export const createProduct = async (req, res) => {
       return res.status(400).json({ message: "Unknown source" });
     }
 
-    // Normalize & filter bad data
+    // normalize data
     const normalizedProducts = products
       .map(p => normalizer(p, query))
       .filter(Boolean);
@@ -63,9 +63,9 @@ export const createProduct = async (req, res) => {
       });
     }
 
-    // Insert once
+    // insert once
     const savedProducts = await Product.insertMany(normalizedProducts);
-    // Save price history for each inserted product
+    // save price history for each inserted product
   for (const product of savedProducts) {
     if (product.price != null) {
       await PriceHistory.create({
@@ -78,7 +78,7 @@ export const createProduct = async (req, res) => {
     return res.status(201).json(savedProducts);
 
   } catch (error) {
-    console.error("🔥 FULL ERROR 🔥", error);
+    console.error("FULL ERROR", error);
     return res.status(500).json({
       message: "Failed to create products",
       error: error.message

@@ -1,4 +1,4 @@
-console.log("📦 productRoutes LOADED");
+console.log("productRoutes LOADED");
 
 import express from "express";
 import {
