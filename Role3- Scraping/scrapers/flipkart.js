@@ -1,44 +1,73 @@
-const products = await page.evaluate(() => {
-  const results = [];
-  const seen = new Set();
+import puppeteer from "puppeteer";
 
-  // product cards
-  const cards = document.querySelectorAll("div[data-id]");
+export default async function scrapeFlipkart(searchQuery) {
+  const url = `https://www.flipkart.com/search?q=${encodeURIComponent(searchQuery)}`;
 
-  cards.forEach(card => {
-    const titleEl =
-      card.querySelector("a[title]") ||
-      card.querySelector("a.IRpwTa") ||
-      card.querySelector("a.s1Q9rs");
-
-    if (!titleEl) return;
-
-    const title = titleEl.innerText.trim();
-    const link = titleEl.href;
-
-    if (seen.has(link)) return;
-    seen.add(link);
-
-    // ✅ PRICE — strict priority order
-    let price = "No price";
-
-    const priceEl =
-      card.querySelector(".hZ3P6w.bnqy13") || // ✅ main selling price
-      card.querySelector(".hZ3P6w") ||
-      card.querySelector(".Nx9bqj") ||
-      card.querySelector("._30jeq3");
-
-    if (priceEl && priceEl.innerText) {
-      price = priceEl.innerText.trim();
-    }
-
-    const img =
-      card.querySelector("img")?.src ||
-      card.querySelector("img")?.getAttribute("data-src") ||
-      "No image";
-
-    results.push({ title, price, img, link });
+  const browser = await puppeteer.launch({
+    headless: true,
+    args: ["--no-sandbox", "--disable-setuid-sandbox"],
   });
 
-  return results;
-});
+  const page = await browser.newPage();
+
+  await page.setUserAgent(
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  );
+
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+
+  // close login popup
+  try {
+    await page.waitForSelector("button._2KpZ6l._2doB4z", { timeout: 3000 });
+    await page.click("button._2KpZ6l._2doB4z");
+  } catch {}
+
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll("a[href]")].some(a =>
+        a.getAttribute("href")?.includes("/p/")
+      ),
+    { timeout: 15000 }
+  );
+
+  const products = await page.evaluate(() => {
+    const results = [];
+    const seen = new Set();
+
+    const links = Array.from(document.querySelectorAll("a[href]")).filter(
+      a => a.href.includes("/p/") && a.innerText.trim().length > 10
+    );
+
+    for (const a of links) {
+      const title = a.innerText.trim();
+      const link = a.href;
+
+      if (seen.has(link)) continue;
+      seen.add(link);
+
+      const card = a.closest("div");
+      let price = "No price";
+
+      if (card) {
+        // ✅ STRICT: only selling price containers
+        const sellingPriceEl =
+          card.querySelector(".hZ3P6w") ||
+          card.querySelector(".Nx9bqj") ||
+          card.querySelector('[data-testid="product-price"]');
+
+        if (sellingPriceEl && sellingPriceEl.innerText) {
+          price = sellingPriceEl.innerText.trim();
+        }
+      }
+
+      const img = card?.querySelector("img")?.src || "No image";
+
+      results.push({ title, price, img, link });
+    }
+
+    return results;
+  });
+
+  await browser.close();
+  return products;
+}
