@@ -15,7 +15,9 @@
   padding: 24px;
   position: relative;
 
-  border: 1px solid rgba(148, 126, 167, 0.18);
+  /* ✅ UNIFORM THIN GOLD BORDER */
+  border: 1px solid rgba(212, 175, 55, 0.6);
+
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.65),
     inset 0 0 0 1px rgba(255, 255, 255, 0.03);
@@ -25,25 +27,16 @@
 
 .product-card:hover {
   transform: translateY(-6px) scale(1.01);
+
+  /* ✅ GOLD GLOW ON HOVER */
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.8),
-    0 0 30px rgba(148, 126, 167, 0.45);
+    0 0 30px rgba(212, 175, 55, 0.6);
 }
 
+/* ❌ REMOVE TOP ACCENT STRIP COMPLETELY */
 .product-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 26px;
-  width: 50px;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #947EA7,
-    transparent
-  );
-  border-radius: 4px;
+  display: none;
 }
 
 .product-card h3 {
